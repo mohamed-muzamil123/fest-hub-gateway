@@ -207,7 +207,7 @@
                 <input type="password" id="panel-password" placeholder="Enter Panel Password" required autocomplete="off"
                        class="w-full px-4 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 dark:bg-slate-700 dark:text-white dark:placeholder-gray-400 mb-4 transition-all duration-200">
 
-                <p id="password-error" class="text-red-500 text-sm mb-4 hidden" aria-live="assertive">Incorrect password. Please try again.</p>
+                <p id="password-error" class="text-red-500 text-sm mb-4 hidden" aria-live="assertive">Invalid password.</p>
 
                 <div class="flex justify-end space-x-3">
                     <button type="button" onclick="closeModal('password-modal', 'modal-content-access')" class="px-4 py-2 text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-slate-700 rounded-lg hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors shadow-md">
@@ -244,17 +244,35 @@
         <!-- Toast messages will be injected here -->
     </div>
 
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
     <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyC0eal8jWB6ksEpFCEYMRIOhzpAROwlXns",
+            authDomain: "festhub-d7138.firebaseapp.com",
+            projectId: "festhub-d7138",
+            storageBucket: "festhub-d7138.firebasestorage.app",
+            messagingSenderId: "396565568701",
+            appId: "1:396565568701:web:c2c4001be99eef231a6bd4"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
         // --- Configuration Data ---
         const PANELS = [
-            { name: 'Admin Panel', link: 'https://trial-software-admin.vercel.app/', password: 'ad123', icon: 'ShieldCheck', image: 'https://placehold.co/128x80/6366F1/ffffff?font=inter&text=Admin' },
-            { name: 'Green Room Panel', link: 'https://trial-software-green-room.vercel.app/', password: 'gr123', icon: 'CheckSquare', image: 'https://placehold.co/128x80/10B981/ffffff?font=inter&text=Green' },
-            { name: 'Judges Creating Panel', link: 'https://trila-software-judge-creating.vercel.app/', password: 'jc123', icon: 'UserPlus', image: 'https://placehold.co/128x80/F59E0B/ffffff?font=inter&text=Judges' },
-            { name: 'Judge Mark Entering Panel', link: 'https://trila-software-mark-entering.vercel.app/', password: 'me123', icon: 'Edit', image: 'https://placehold.co/128x80/EF4444/ffffff?font=inter&text=Marks' },
-            { name: 'Media Mark & Finalizing Panel', link: 'https://trial-software-media-mark.vercel.app/', password: 'mm123', icon: 'Film', image: 'https://placehold.co/128x80/EC4899/ffffff?font=inter&text=Media' },
-            { name: 'Announce & Media Panel', link: 'https://trial-software-announce-media.vercel.app/', password: 'am123', icon: 'Megaphone', image: 'https://placehold.co/128x80/3B82F6/ffffff?font=inter&text=Announce' },
-            { name: 'Checking Students & Team Point Panel', link: 'https://trial-software-checking.vercel.app/', password: 'cp123', icon: 'Users', image: 'https://placehold.co/128x80/8B5CF6/ffffff?font=inter&text=Student' },
-            { name: 'Prizing Panel', link: 'https://trial-software-prizing.vercel.app/', password: 'pz123', icon: 'Award', image: 'https://placehold.co/128x80/22C55E/ffffff?font=inter&text=Prize' },
+            { name: 'Admin Panel', link: 'https://trial-software-admin.vercel.app/', icon: 'ShieldCheck', image: 'https://placehold.co/128x80/6366F1/ffffff?font=inter&text=Admin' },
+            { name: 'Green Room Panel', link: 'https://trial-software-green-room.vercel.app/', icon: 'CheckSquare', image: 'https://placehold.co/128x80/10B981/ffffff?font=inter&text=Green' },
+            { name: 'Judges Creating Panel', link: 'https://trila-software-judge-creating.vercel.app/', icon: 'UserPlus', image: 'https://placehold.co/128x80/F59E0B/ffffff?font=inter&text=Judges' },
+            { name: 'Judge Mark Entering Panel', link: 'https://trila-software-mark-entering.vercel.app/', icon: 'Edit', image: 'https://placehold.co/128x80/EF4444/ffffff?font=inter&text=Marks' },
+            { name: 'Media Mark & Finalizing Panel', link: 'https://trial-software-media-mark.vercel.app/', icon: 'Film', image: 'https://placehold.co/128x80/EC4899/ffffff?font=inter&text=Media' },
+            { name: 'Announce & Media Panel', link: 'https://trial-software-announce-media.vercel.app/', icon: 'Megaphone', image: 'https://placehold.co/128x80/3B82F6/ffffff?font=inter&text=Announce' },
+            { name: 'Checking Students & Team Point Panel', link: 'https://trial-software-checking.vercel.app/', icon: 'Users', image: 'https://placehold.co/128x80/8B5CF6/ffffff?font=inter&text=Student' },
+            { name: 'Prizing Panel', link: 'https://trial-software-prizing.vercel.app/', icon: 'Award', image: 'https://placehold.co/128x80/22C55E/ffffff?font=inter&text=Prize' },
+            { name: 'Team Panel', link: 'https://trial-software-team-panel.vercel.app/', isPublic: true, badge: 'Public', icon: 'Users', image: 'https://placehold.co/128x80/10B981/ffffff?font=inter&text=Team' },
+            { name: 'Public Results Site', link: 'https://trial-software-public-site.vercel.app/', isPublic: true, badge: 'Public Site', icon: 'Award', image: 'https://placehold.co/128x80/3B82F6/ffffff?font=inter&text=Results' }
         ];
 
         const STORAGE_PREFIX = 'panel_access_';
@@ -353,6 +371,8 @@
 
             const imageHtml = panel.image ? `<img src="${panel.image}" alt="${panel.name} Thumbnail" class="w-20 h-auto rounded-md mb-4 object-cover shadow-inner border border-gray-100 dark:border-slate-700">` : '';
 
+            const statusText = panel.isPublic ? panel.badge : (isPanelAccessed(panel.name) ? 'Access Granted' : 'Password Required');
+
             card.innerHTML = `
                 <div class="flex flex-col h-full group" onclick="checkAccess('${panel.name}')" tabindex="0" role="button" aria-label="Access ${panel.name} Panel">
                     ${imageHtml}
@@ -362,7 +382,7 @@
                         Secure access to ${panel.name.toLowerCase()}. Click to proceed.
                     </p>
                     <div class="mt-4 flex items-center justify-between">
-                        <span class="text-sm font-medium text-indigo-500 dark:text-pink-400">${isPanelAccessed(panel.name) ? 'Access Granted' : 'Password Required'}</span>
+                        <span class="text-sm font-medium text-indigo-500 dark:text-pink-400">${statusText}</span>
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-400 dark:text-gray-500 group-hover:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
                     </div>
                 </div>
@@ -371,7 +391,7 @@
         }
 
         function isPanelAccessed(panelName) {
-            return localStorage.getItem(STORAGE_PREFIX + panelName) === 'granted';
+            return localStorage.getItem(STORAGE_PREFIX + panelName) !== null;
         }
 
         function updateCardStatus(panelName, status) {
@@ -452,13 +472,34 @@
 
         // --- Panel Access Logic ---
 
-        function checkAccess(panelName) {
+        async function checkAccess(panelName) {
             const panel = PANELS.find(p => p.name === panelName);
             if (!panel) return console.error('Panel not found:', panelName);
 
-            if (isPanelAccessed(panelName)) {
+            if (panel.isPublic) {
                 window.open(panel.link, '_blank');
+                return;
+            }
+
+            const savedPassword = localStorage.getItem(STORAGE_PREFIX + panelName);
+            if (savedPassword) {
+                await verifyAndOpen(savedPassword, panelName);
             } else {
+                openModal('password-modal', 'modal-content-access', panel);
+            }
+        }
+
+        async function verifyAndOpen(password, panelName) {
+            const docRef = db.collection('gatewayPanels').doc(password);
+            const docSnap = await docRef.get();
+            if (docSnap.exists) {
+                const link = docSnap.data().link;
+                window.open(link, '_blank');
+                showToast(`Access Granted for ${panelName}!`);
+            } else {
+                localStorage.removeItem(STORAGE_PREFIX + panelName);
+                showToast('Access expired. Please re-enter password.', 5000);
+                const panel = PANELS.find(p => p.name === panelName);
                 openModal('password-modal', 'modal-content-access', panel);
             }
         }
@@ -480,9 +521,12 @@
 
             await new Promise(resolve => setTimeout(resolve, 500)); // Simulate delay
 
-            if (enteredPassword === currentPanel.password) {
+            const docRef = db.collection('gatewayPanels').doc(enteredPassword);
+            const docSnap = await docRef.get();
+
+            if (docSnap.exists) {
                 // Success
-                localStorage.setItem(STORAGE_PREFIX + currentPanel.name, 'granted');
+                localStorage.setItem(STORAGE_PREFIX + currentPanel.name, enteredPassword);
                 passwordError.classList.add('hidden');
                 updateCardStatus(currentPanel.name, true);
                 closeModal('password-modal', 'modal-content-access');
@@ -490,7 +534,7 @@
                 // Show toast notification
                 showToast(`Access Granted for ${currentPanel.name}!`);
 
-                window.open(currentPanel.link, '_blank');
+                window.open(docSnap.data().link, '_blank');
             } else {
                 // Error
                 passwordError.classList.remove('hidden');
